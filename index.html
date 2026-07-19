@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { background-color: #f0f9ff; font-family: 'Pretendard', sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .container { max-width: 500px; width: 100%; }
+        .card { background: white; padding: 30px; border-radius: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 20px; text-align: center; border: 4px solid #bae6fd; }
+        h2 { color: #0284c7; margin-top: 0; }
+        .guide-box { font-size: 1.1em; color: #444; margin: 20px 0; padding: 20px; background: #e0f2fe; border-radius: 20px; line-height: 1.5; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; }
+        button { border: none; padding: 15px 30px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.2s; }
+        .btn-o { background: #fecaca; color: #991b1b; }
+        .btn-x { background: #bfdbfe; color: #1e40af; }
+        button:hover { transform: scale(1.05); }
+        #result { margin-top: 20px; font-weight: bold; font-size: 1.2em; min-height: 1.5em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>♻️ 분리수거 마스터</h2>
+        <select id="itemSelect" onchange="updateGuide()" style="padding: 10px; border-radius: 10px; border: 2px solid #bae6fd;">
+            <option value="plastic">플라스틱</option>
+            <option value="paper">종이</option>
+            <option value="glass">유리병</option>
+            <option value="vinyl">비닐</option>
+        </select>
+        <div id="guideContent" class="guide-box"></div>
+    </div>
+
+    <div class="card">
+        <h2>퀴즈를 풀어보세요!</h2>
+        <p id="quizText" style="font-size: 1.2em; margin: 20px 0;"></p>
+        <div class="btn-group">
+            <button class="btn-o" onclick="checkAnswer(true)">O</button>
+            <button class="btn-x" onclick="checkAnswer(false)">X</button>
+        </div>
+        <p id="result"></p>
+    </div>
+</div>
+
+<script>
+    const db = {
+        plastic: [
+            { q: "플라스틱 용기의 라벨은 꼭 제거해야 한다?", a: true },
+            { q: "음식물이 묻은 플라스틱은 그냥 버려도 된다?", a: false },
+            { q: "플라스틱 배출 시 압착해서 부피를 줄이는 것이 좋다?", a: true }
+        ],
+        paper: [
+            { q: "영수증은 종이류로 분리배출한다?", a: false },
+            { q: "박스의 테이프는 제거하고 배출해야 한다?", a: true },
+            { q: "코팅된 종이 전단지는 종이류가 아니다?", a: true }
+        ],
+        glass: [
+            { q: "유리병 안에 담배꽁초를 넣어도 된다?", a: false },
+            { q: "병뚜껑은 재질에 따라 분리해서 버려야 한다?", a: true },
+            { q: "깨진 유리는 신문지에 싸서 종량제 봉투에 버린다?", a: true }
+        ],
+        vinyl: [
+            { q: "라면 봉지는 비닐류로 분리배출한다?", a: true },
+            { q: "음식물이 묻어 씻기 힘든 비닐은 일반쓰레기다?", a: true },
+            { q: "과자 봉지는 비닐류로 배출한다?", a: true }
+        ]
+    };
+
+    let currentItem = 'plastic';
+
+    function updateGuide() {
+        currentItem = document.getElementById('itemSelect').value;
+        const guides = {
+            plastic: "플라스틱: 내용물을 비우고 물로 헹군 뒤, 라벨을 제거하고 압착해서 배출하세요.",
+            paper: "종이: 테이프와 이물질을 완전히 제거한 후 납작하게 펴서 배출하세요.",
+            glass: "유리병: 내용물을 비우고 물로 헹군 뒤, 뚜껑을 따로 분리해 배출하세요.",
+            vinyl: "비닐: 내용물을 비우고 이물질이 없도록 씻어서 투명 봉투에 담아 배출하세요."
+        };
+        document.getElementById('guideContent').innerText = guides[currentItem];
+        nextQuiz();
+    }
+
+    function nextQuiz() {
+        const questions = db[currentItem];
+        const randomQuiz = questions[Math.floor(Math.random() * questions.length)];
+        document.getElementById('quizText').innerText = randomQuiz.q;
+        document.getElementById('quizText').dataset.answer = randomQuiz.a;
+        document.getElementById('result').innerText = "";
+    }
+
+    function checkAnswer(userAnswer) {
+        const correct = document.getElementById('quizText').dataset.answer === "true";
+        const result = document.getElementById('result');
+       
+        if (userAnswer === correct) {
+            result.innerText = "정답이에요! 다음 문제로 넘어갑니다! 🎉";
+            result.style.color = "#059669";
+            setTimeout(nextQuiz, 1000); // 1초 뒤 자동 다음 문제
+        } else {
+            result.innerText = "앗, 틀렸어요! 다시 생각해보세요. 😅";
+            result.style.color = "#dc2626";
+        }
+    }
+
+    updateGuide();
+</script>
+</body>
+</html>
+
